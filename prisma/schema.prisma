@@ -1,0 +1,239 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  email      String    @unique
+  password   String
+  name       String
+  phone      String?
+  role       String    @default("HOTEL_MANAGER") // ADMIN, HOTEL_MANAGER, INSURANCE_AGENT, NTDC_INSPECTOR, LAW_ENFORCEMENT
+  portal     String    @default("hotel") // admin, hotel, insurer, ntdc, law
+  status     String    @default("active") // active, suspended
+  avatar     String?
+  hotelId    Int?
+  insurerId  Int?
+  lastLogin  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  hotel   Hotel?   @relation(fields: [hotelId], references: [id])
+  insurer Insurer? @relation(fields: [insurerId], references: [id])
+
+  @@index([email])
+  @@index([role])
+  @@index([hotelId])
+  @@index([insurerId])
+}
+
+model Hotel {
+  id               Int       @id @default(autoincrement())
+  name             String
+  starRating       Int
+  address          String
+  state            String
+  phone            String
+  email            String
+  insurerId        Int
+  totalGuests      Int       @default(0)
+  pendingPayments  Int       @default(0)
+  complianceStatus String    @default("compliant") // compliant, partial, non-compliant
+  complianceScore  Int       @default(100)
+  lastPayment      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  insurer          Insurer            @relation(fields: [insurerId], references: [id])
+  users            User[]
+  guests           Guest[]
+  insuranceRecords InsuranceRecord[]
+  transactions     Transaction[]
+  alerts           Alert[]
+
+  @@index([insurerId])
+  @@index([state])
+  @@index([complianceStatus])
+}
+
+model Insurer {
+  id               Int       @id @default(autoincrement())
+  name             String
+  naicomLicense    String    @unique
+  rcNumber         String
+  email            String
+  phone            String
+  bankName         String
+  accountNumber    String
+  walletBalance    Float     @default(0)
+  totalRecords     Int       @default(0)
+  premiumCollected Float     @default(0)
+  status           String    @default("active") // active, suspended
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  users            User[]
+  hotels           Hotel[]
+  insuranceRecords InsuranceRecord[]
+  transactions     Transaction[]
+
+  @@index([naicomLicense])
+  @@index([status])
+}
+
+model Guest {
+  id              Int       @id @default(autoincrement())
+  firstName       String
+  lastName        String
+  nationality     String
+  dob             DateTime?
+  passportNumber  String?
+  nin             String?
+  phone           String?
+  email           String?
+  hotelId         Int
+  roomNumber      String
+  checkIn         DateTime
+  checkOut        DateTime
+  purpose         String?
+  numberOfGuests  Int       @default(1)
+  insuranceStatus String    @default("pending") // insured, pending, uninsured
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  hotel            Hotel             @relation(fields: [hotelId], references: [id])
+  insuranceRecords InsuranceRecord[]
+  transactions     Transaction[]
+
+  @@index([hotelId])
+  @@index([passportNumber])
+  @@index([nin])
+  @@index([insuranceStatus])
+  @@index([checkIn])
+}
+
+model InsuranceRecord {
+  id            Int       @id @default(autoincrement())
+  policyNumber  String    @unique
+  guestId       Int
+  hotelId       Int
+  insurerId     Int
+  coverageType  String    // comprehensive, terrorism_medical, terrorism_only
+  premiumAmount Float
+  issueDate     DateTime
+  expiryDate    DateTime
+  paid          Boolean   @default(false)
+  paymentDate   DateTime?
+  status        String    @default("active") // active, expired, cancelled
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  guest        Guest         @relation(fields: [guestId], references: [id])
+  hotel        Hotel         @relation(fields: [hotelId], references: [id])
+  insurer      Insurer       @relation(fields: [insurerId], references: [id])
+  transactions Transaction[]
+
+  @@index([policyNumber])
+  @@index([guestId])
+  @@index([hotelId])
+  @@index([insurerId])
+  @@index([status])
+}
+
+model Transaction {
+  id                Int       @id @default(autoincrement())
+  reference         String    @unique
+  insuranceRecordId Int
+  guestId           Int
+  hotelId           Int
+  insurerId         Int
+  amount            Float
+  insurerShare      Float
+  ntdaShare         Float
+  stateShare        Float
+  techShare         Float
+  paymentMethod     String?
+  status            String    @default("pending") // settled, pending, failed
+  createdAt         DateTime  @default(now())
+
+  insuranceRecord InsuranceRecord @relation(fields: [insuranceRecordId], references: [id])
+  guest           Guest           @relation(fields: [guestId], references: [id])
+  hotel           Hotel           @relation(fields: [hotelId], references: [id])
+  insurer         Insurer         @relation(fields: [insurerId], references: [id])
+
+  @@index([reference])
+  @@index([insuranceRecordId])
+  @@index([hotelId])
+  @@index([insurerId])
+  @@index([status])
+}
+
+model PersonOfInterest {
+  id             Int       @id @default(autoincrement())
+  firstName      String
+  lastName       String
+  passportNumber String?
+  nin            String?
+  nationality    String
+  priority       String    @default("medium") // high, medium, low
+  reason         String
+  status         String    @default("active") // active, cleared
+  addedBy        String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([passportNumber])
+  @@index([nin])
+  @@index([priority])
+  @@index([status])
+}
+
+model MissingPerson {
+  id                Int       @id @default(autoincrement())
+  firstName         String
+  lastName          String
+  dob               DateTime?
+  nin               String?
+  lastKnownLocation String
+  reportedBy        String
+  status            String    @default("active") // active, found, closed
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([nin])
+  @@index([status])
+}
+
+model Alert {
+  id             Int       @id @default(autoincrement())
+  type           String    // watchlist_match, missing_person, non_compliance, interpol, suspicious
+  message        String
+  priority       String    @default("medium") // high, medium, low
+  status         String    @default("active") // active, resolved, escalated
+  relatedHotelId Int?
+  createdBy      String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  relatedHotel Hotel? @relation(fields: [relatedHotelId], references: [id])
+
+  @@index([type])
+  @@index([priority])
+  @@index([status])
+  @@index([relatedHotelId])
+}
+
+model RevenueConfig {
+  id             Int       @id @default(autoincrement())
+  insurerPercent Float     @default(55)
+  ntdaPercent    Float     @default(20)
+  statePercent   Float     @default(15)
+  techPercent    Float     @default(10)
+  updatedAt      DateTime  @updatedAt
+  updatedBy      String?
+}

@@ -1,26 +1,65 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: #006d3c;
+  --color-primary-dark: #004d2a;
+  --color-primary-medium: #008751;
+  --color-primary-light: #e6f2ec;
+  --color-primary-lighter: #f2f8f4;
+  --color-primary-border: #b3d9c4;
+
+  --color-gold: #b5860d;
+  --color-gold-light: #fdf6e3;
+  --color-gold-border: #e8c97a;
+
+  --color-danger: #b82c1f;
+  --color-danger-light: #fdf1ef;
+  --color-danger-border: #f0a89f;
+
+  --color-ink: #0f1f12;
+  --color-ink2: #2d4035;
+  --color-muted: #546459;
+  --color-light: #8fa694;
+
+  --color-surface: #ffffff;
+  --color-bg: #f0f4f1;
+  --color-bg2: #e4ebe5;
+  --color-border: #d0dbd2;
+
+  --color-blue: #2471a3;
+  --color-blue-light: #dce8f7;
+  --color-purple: #6c3483;
+  --color-purple-light: #ede3f7;
+
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Mono', monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-ink);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
+input, select, textarea, button { font-family: var(--font-sans); }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInScale {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
+.animate-fade-in-scale { animation: fadeInScale 0.2s ease-out forwards; }
